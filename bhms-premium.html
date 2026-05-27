@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BHMS Materia Medica – Question Bank</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:         #0d0b18;
+  --bg2:        #130f24;
+  --orange:     #f97316;
+  --orange-lt:  #fb923c;
+  --orange-dim: rgba(249,115,22,.12);
+  --orange-glow:rgba(249,115,22,.22);
+  --violet:     #7c3aed;
+  --violet-lt:  #a78bfa;
+  --violet-dim: rgba(124,58,237,.15);
+  --gold:       #d97706;
+  --green:      #059669;
+  --cream:      #fff8f2;
+  --card:       #fffaf6;
+  --card2:      #fff4ea;
+  --text-d:     #1a1207;
+  --text-m:     #6b5b45;
+  --text-lt:    #a89880;
+  --white:      #ffffff;
+  --border:     rgba(249,115,22,.18);
+  --border-lt:  rgba(249,115,22,.10);
+  --shadow-card: 0 4px 24px rgba(249,115,22,.10), 0 1px 4px rgba(0,0,0,.08);
+  --shadow-hover:0 12px 40px rgba(249,115,22,.20), 0 4px 12px rgba(0,0,0,.12);
+  --r-card:     22px;
+  --r-pill:     999px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── ATMOSPHERIC BG ── */
+.bg-glow {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  overflow: hidden;
+}
+.bg-glow::before {
+  content: '';
+  position: absolute;
+  width: 900px; height: 900px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,58,237,.18) 0%, transparent 65%);
+  top: -300px; left: -200px;
+  animation: driftA 18s ease-in-out infinite alternate;
+}
+.bg-glow::after {
+  content: '';
+  position: absolute;
+  width: 700px; height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(249,115,22,.13) 0%, transparent 60%);
+  bottom: -200px; right: -150px;
+  animation: driftB 22s ease-in-out infinite alternate;
+}
+.bg-glow-mid {
+  position: fixed;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,58,237,.07) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  pointer-events: none; z-index: 0;
+}
+@keyframes driftA { from{ transform:translateY(0) scale(1); } to{ transform:translateY(60px) scale(1.1); } }
+@keyframes driftB { from{ transform:translateY(0) scale(1); } to{ transform:translateY(-50px) scale(1.08); } }
+
+/* ── LAYOUT ── */
+.wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 18px 80px; }
+
+/* ── HEADER ── */
+.header {
+  text-align: center;
+  padding: 52px 0 36px;
+  animation: slideDown .8s cubic-bezier(.2,.8,.4,1) both;
+}
+
+.university-tag {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(124,58,237,.18);
+  border: 1px solid rgba(124,58,237,.35);
+  border-radius: var(--r-pill);
+  padding: 6px 18px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--violet-lt);
+  margin-bottom: 22px;
+}
+.university-tag .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--violet-lt);
+  animation: pulseV 2.4s infinite;
+}
+
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 6.5vw, 48px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+.header h1 em {
+  font-style: normal;
+  background: linear-gradient(120deg, #fb923c, #f97316, #d97706);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.header-sub {
+  font-size: 13px; color: rgba(255,255,255,.45); margin: 10px auto 28px;
+  max-width: 460px; line-height: 1.7; font-weight: 400;
+}
+
+/* ── STATS ROW ── */
+.stat-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.stat-chip {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px;
+  padding: 12px 22px; text-align: center;
+  backdrop-filter: blur(16px);
+  transition: transform .25s, border-color .25s;
+}
+.stat-chip:hover { transform: translateY(-2px); border-color: var(--border); }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 700;
+  background: linear-gradient(135deg, #fb923c, #f97316);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  line-height: 1;
+}
+.stat-lbl { font-size: 10.5px; color: rgba(255,255,255,.4); margin-top: 4px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+
+/* ── MARK TABS ── */
+.mark-tabs {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+  margin: 30px 0 22px;
+  animation: slideUp .7s .15s cubic-bezier(.2,.8,.4,1) both;
+}
+
+.mark-tab {
+  position: relative; overflow: hidden;
+  background: rgba(255,255,255,.05);
+  border: 1.5px solid rgba(255,255,255,.1);
+  border-radius: 20px;
+  padding: 18px 14px;
+  text-align: center; cursor: pointer;
+  transition: all .35s cubic-bezier(.2,.8,.4,1);
+  backdrop-filter: blur(16px);
+}
+.mark-tab:hover { transform: translateY(-3px) scale(1.02); }
+.mark-tab:active { transform: scale(.97); }
+
+.mark-tab.active {
+  background: var(--card);
+  border-color: var(--orange);
+  box-shadow: var(--shadow-hover), 0 0 0 1px var(--orange-dim) inset;
+}
+.mark-tab.active .tab-icon { filter: none; }
+.mark-tab.active .tab-mark { color: var(--orange); }
+.mark-tab.active .tab-count { color: var(--text-m); }
+
+.tab-icon { font-size: 24px; margin-bottom: 8px; display: block; filter: grayscale(.5) opacity(.7); transition: filter .3s; }
+.tab-mark {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; font-weight: 700;
+  color: rgba(255,255,255,.55);
+  transition: color .3s;
+  display: block;
+}
+.tab-count { font-size: 11px; color: rgba(255,255,255,.3); margin-top: 3px; display: block; transition: color .3s; }
+
+/* ── STICKY CONTROLS ── */
+.controls {
+  position: sticky; top: 0; z-index: 100;
+  padding: 14px 0 10px;
+  background: linear-gradient(to bottom, var(--bg) 80%, transparent);
+  backdrop-filter: blur(24px);
+  margin: 0 -18px;
+  padding-left: 18px; padding-right: 18px;
+  animation: slideUp .6s .25s cubic-bezier(.2,.8,.4,1) both;
+}
+
+/* SEARCH */
+.search-wrap {
+  position: relative; margin-bottom: 12px;
+}
+.search-wrap svg {
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  width: 17px; height: 17px; color: var(--orange-lt); opacity: .8;
+}
+.search-wrap input {
+  width: 100%;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 13px 18px 13px 46px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  color: var(--text-d);
+  outline: none;
+  box-shadow: var(--shadow-card);
+  transition: border-color .25s, box-shadow .25s;
+}
+.search-wrap input::placeholder { color: var(--text-lt); }
+.search-wrap input:focus {
+  border-color: var(--orange);
+  box-shadow: var(--shadow-hover), 0 0 0 4px var(--orange-dim);
+}
+
+/* FREQ FILTERS */
+.freq-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.freq-btn {
+  padding: 7px 16px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06);
+  color: rgba(255,255,255,.5);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: all .25s;
+  white-space: nowrap;
+}
+.freq-btn:hover { background: rgba(249,115,22,.12); border-color: rgba(249,115,22,.4); color: var(--orange-lt); }
+.freq-btn.active {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(249,115,22,.35);
+}
+
+/* ── STATS BAR ── */
+.stats-bar {
+  display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+  padding: 10px 16px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  margin-bottom: 18px;
+  font-size: 12px; color: rgba(255,255,255,.4); font-weight: 500;
+  animation: slideUp .5s .35s cubic-bezier(.2,.8,.4,1) both;
+}
+.stats-bar strong { color: var(--orange-lt); font-weight: 700; }
+.stats-dot { color: rgba(255,255,255,.2); }
+
+/* ── SECTION DIVIDER ── */
+.section-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0 14px;
+}
+.section-divider span {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  color: rgba(255,255,255,.3); white-space: nowrap;
+}
+.section-divider::before,
+.section-divider::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,.1), transparent);
+}
+
+/* ── QUESTION CARDS ── */
+.q-list { display: flex; flex-direction: column; gap: 12px; }
+
+.q-card {
+  background: var(--card);
+  border: 1.5px solid var(--border-lt);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  transition: transform .3s cubic-bezier(.2,.8,.4,1), box-shadow .3s, border-color .3s;
+  box-shadow: var(--shadow-card);
+  animation: cardIn .5s cubic-bezier(.2,.8,.4,1) both;
+}
+.q-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--border); }
+
+/* priority left accent */
+.q-card.high   { border-left: 3.5px solid var(--orange); }
+.q-card.medium { border-left: 3.5px solid var(--gold); }
+.q-card.low    { border-left: 3.5px solid var(--green); }
+
+/* ── CARD HEADER ── */
+.q-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px; cursor: pointer;
+  user-select: none;
+}
+.q-header:active { opacity: .9; }
+
+/* REPEAT BADGE */
+.repeat-badge {
+  min-width: 52px; height: 52px; border-radius: 15px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: transform .25s;
+}
+.q-header:hover .repeat-badge { transform: scale(1.06); }
+
+.high   .repeat-badge { background: linear-gradient(135deg, rgba(249,115,22,.15), rgba(251,146,60,.08)); border: 1.5px solid rgba(249,115,22,.3); }
+.medium .repeat-badge { background: linear-gradient(135deg, rgba(217,119,6,.15), rgba(245,158,11,.08)); border: 1.5px solid rgba(217,119,6,.3); }
+.low    .repeat-badge { background: linear-gradient(135deg, rgba(5,150,105,.14), rgba(16,185,129,.08)); border: 1.5px solid rgba(5,150,105,.3); }
+
+.rnum {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700; line-height: 1;
+}
+.high   .rnum { color: var(--orange); }
+.medium .rnum { color: var(--gold); }
+.low    .rnum { color: var(--green); }
+
+.rtxt { font-size: 8px; font-weight: 700; letter-spacing: .07em; color: var(--text-lt); text-transform: uppercase; margin-top: 1px; }
+
+/* CARD META */
+.q-meta { flex: 1; min-width: 0; }
+.q-topic {
+  font-size: 14.5px; font-weight: 600; color: var(--text-d);
+  line-height: 1.4; margin-bottom: 7px;
+}
+
+.badge-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.pri-pill {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: var(--r-pill);
+}
+.high   .pri-pill { background: rgba(249,115,22,.12); color: var(--orange); border: 1px solid rgba(249,115,22,.25); }
+.medium .pri-pill { background: rgba(217,119,6,.12);  color: var(--gold);   border: 1px solid rgba(217,119,6,.25); }
+.low    .pri-pill { background: rgba(5,150,105,.12);  color: var(--green);  border: 1px solid rgba(5,150,105,.25); }
+
+.paper-pill {
+  font-size: 9.5px; color: var(--text-lt); font-weight: 600;
+  background: rgba(107,91,69,.08);
+  border: 1px solid rgba(107,91,69,.15);
+  padding: 3px 9px; border-radius: var(--r-pill);
+}
+
+/* CHEVRON */
+.chevron {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: rgba(107,91,69,.08);
+  border: 1px solid rgba(107,91,69,.15);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: transform .35s cubic-bezier(.2,.8,.4,1), background .25s, border-color .25s;
+  color: var(--text-lt);
+}
+.q-card.open .chevron {
+  transform: rotate(180deg);
+  background: var(--orange-dim);
+  border-color: rgba(249,115,22,.35);
+  color: var(--orange);
+}
+
+/* ── CARD BODY ── */
+.q-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height .45s cubic-bezier(.4,0,.2,1);
+}
+.q-card.open .q-body { max-height: 650px; }
+
+.q-body-inner {
+  padding: 0 18px 18px;
+  border-top: 1px solid rgba(249,115,22,.1);
+  margin-top: -1px;
+}
+
+.years-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--text-lt); margin: 14px 0 9px;
+}
+.years-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.year-tag {
+  font-size: 11px; font-weight: 600;
+  padding: 5px 12px; border-radius: 10px;
+  background: var(--card2);
+  border: 1px solid rgba(249,115,22,.18);
+  color: var(--text-m);
+  transition: all .2s;
+  cursor: default;
+}
+.year-tag:hover {
+  background: rgba(249,115,22,.1);
+  border-color: rgba(249,115,22,.45);
+  color: var(--orange);
+  transform: translateY(-1px);
+}
+
+.paper-info {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  padding-top: 12px; border-top: 1px solid rgba(107,91,69,.1);
+  font-size: 11px; color: var(--text-lt); font-weight: 500;
+}
+.paper-info strong { color: var(--text-m); font-weight: 700; }
+.pi-tag {
+  background: rgba(124,58,237,.08);
+  border: 1px solid rgba(124,58,237,.2);
+  border-radius: 8px; padding: 3px 9px;
+  font-size: 10.5px; font-weight: 700; color: var(--violet-lt);
+}
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 70px 20px; }
+.empty-icon { font-size: 52px; margin-bottom: 16px; display: block; opacity: .35; }
+.empty h3 { font-family: 'Playfair Display', serif; font-size: 20px; color: rgba(255,255,255,.3); margin-bottom: 8px; }
+.empty p  { font-size: 13px; color: rgba(255,255,255,.2); }
+
+/* ── FOOTER ── */
+.footer { text-align: center; padding: 32px 0 12px; font-size: 11.5px; color: rgba(255,255,255,.22); letter-spacing: .03em; }
+
+/* ── ANIMATIONS ── */
+@keyframes slideDown { from{ opacity:0; transform:translateY(-20px); } to{ opacity:1; transform:none; } }
+@keyframes slideUp   { from{ opacity:0; transform:translateY(18px);  } to{ opacity:1; transform:none; } }
+@keyframes pulseV    { 0%,100%{ box-shadow:0 0 0 0 rgba(167,139,250,.6); } 60%{ box-shadow:0 0 0 5px rgba(167,139,250,0); } }
+@keyframes cardIn    { from{ opacity:0; transform:translateY(14px) scale(.99); } to{ opacity:1; transform:none; } }
+
+.q-card:nth-child(1)  { animation-delay:.04s; }
+.q-card:nth-child(2)  { animation-delay:.07s; }
+.q-card:nth-child(3)  { animation-delay:.10s; }
+.q-card:nth-child(4)  { animation-delay:.13s; }
+.q-card:nth-child(5)  { animation-delay:.16s; }
+.q-card:nth-child(6)  { animation-delay:.19s; }
+.q-card:nth-child(n+7){ animation-delay:.22s; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(249,115,22,.3); border-radius: 99px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 480px) {
+  .mark-tabs { grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .mark-tab { padding: 14px 10px; }
+  .tab-mark { font-size: 15px; }
+  .q-topic { font-size: 13.5px; }
+  .repeat-badge { min-width: 46px; height: 46px; }
+  .rnum { font-size: 18px; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="bg-glow-mid"></div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="university-tag">
+      <span class="dot"></span>
+      Tamil Nadu Dr. MGR Medical University
+    </div>
+    <h1>BHMS <em>Materia Medica</em><br>Question Bank</h1>
+    <p class="header-sub">Cross-verified from Papers 1519 · 1520 · 1250 · 1251 across all available exam sessions</p>
+    <div class="stat-row">
+      <div class="stat-chip">
+        <div class="stat-num" id="total-topics">0</div>
+        <div class="stat-lbl">Topics</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-num" id="total-appearances">0</div>
+        <div class="stat-lbl">Appearances</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-num" id="highest-repeat">0</div>
+        <div class="stat-lbl">Most Repeated</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MARK TABS -->
+  <div class="mark-tabs">
+    <div class="mark-tab active" id="tab-15" onclick="switchTab(15)">
+      <span class="tab-icon">📝</span>
+      <span class="tab-mark">15 Marks</span>
+      <span class="tab-count" id="count-15">— topics</span>
+    </div>
+    <div class="mark-tab" id="tab-5" onclick="switchTab(5)">
+      <span class="tab-icon">✏️</span>
+      <span class="tab-mark">5 Marks</span>
+      <span class="tab-count" id="count-5">— topics</span>
+    </div>
+    <div class="mark-tab" id="tab-2" onclick="switchTab(2)">
+      <span class="tab-icon">🔖</span>
+      <span class="tab-mark">2 Marks</span>
+      <span class="tab-count" id="count-2">— topics</span>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search-input" placeholder="Search topics, drugs, families…" oninput="applyFilters()" autocomplete="off" />
+    </div>
+    <div class="freq-row" id="freq-row">
+      <button class="freq-btn active" data-freq="all"  onclick="setFreq('all')">All</button>
+      <button class="freq-btn"        data-freq="6+"   onclick="setFreq('6+')">6× +</button>
+      <button class="freq-btn"        data-freq="4-5"  onclick="setFreq('4-5')">4–5×</button>
+      <button class="freq-btn"        data-freq="3"    onclick="setFreq('3')">3×</button>
+      <button class="freq-btn"        data-freq="1-2"  onclick="setFreq('1-2')">1–2×</button>
+    </div>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    Showing <strong id="sb-count">—</strong> topics
+    <span class="stats-dot">·</span>
+    Total appearances <strong id="sb-apps">—</strong>
+    <span class="stats-dot">·</span>
+    Sorted by frequency
+  </div>
+
+  <!-- QUESTION LIST -->
+  <div class="q-list" id="q-list"></div>
+
+  <footer class="footer">BHMS Question Bank · Papers cross-verified · For study purposes only</footer>
+
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  DATA
+// ═══════════════════════════════════
+const DATA = {
+  15: [
+    { topic:"Medorrhinum – Drug Picture", repeats:8, papers:["1251","1250"], years:["Aug2010","Feb2013","Aug2013","Feb2014","Aug2014","Aug2016","Aug2017","Aug2019"] },
+    { topic:"Lachesis / Ophidia Group", repeats:7, papers:["1519","1250"], years:["Dec2020","Feb2022","May2022","Jun2024","Aug2010","Aug2011","Aug2018"] },
+    { topic:"Psorinum / Nosodes", repeats:7, papers:["1520","1251","1250"], years:["Feb2022","May2022","Dec2022","Feb2009","Aug2015","Sep2021","Feb2013"] },
+    { topic:"Lac Caninum / Sarcodes", repeats:6, papers:["1520","1251"], years:["Dec2020","May2022","Feb2014","Feb2017","Aug2017","Feb2020"] },
+    { topic:"Stannum Metallicum – Drug Picture", repeats:4, papers:["1251"], years:["Feb2009","Feb2015","Aug2014","Aug2017"] },
+    { topic:"Natrum Muriaticum – Drug Picture", repeats:4, papers:["1250"], years:["Aug2012","Aug2013","Feb2019","Dec2020"] },
+    { topic:"Magnesium Carb / Mag Group", repeats:4, papers:["1520","1251","1250"], years:["Sep2021","Jun2023","Aug2010","Aug2013"] },
+    { topic:"Calcarea Carbonica – Drug Picture", repeats:4, papers:["1519","1250"], years:["May2022","Feb2009","Feb2018","Aug2016"] },
+    { topic:"Lilium Tigrinum – Drug Picture", repeats:4, papers:["1520","1251"], years:["Dec2020","Sep2021","Feb2019","May2022"] },
+    { topic:"Nux Vomica – Drug Picture", repeats:4, papers:["1519","1250"], years:["Feb2022","Jan2024","Feb2015","Dec2020"] },
+    { topic:"Flouric Acid / Acid Group", repeats:3, papers:["1251"], years:["Aug2012","Aug2018","Sep2021"] },
+    { topic:"Causticum – Drug Picture", repeats:3, papers:["1520","1250"], years:["Feb2022","Jan2024","Aug2019"] },
+    { topic:"Sulphur – Drug Picture", repeats:3, papers:["1519","1250"], years:["Jun2023","Feb2010","Feb2019"] },
+    { topic:"Trio of Delirium / Solanaceae Family", repeats:3, papers:["1250","1251"], years:["Aug2009","Feb2016","Aug2015"] },
+    { topic:"Pulsatilla / Ranunculaceae Family", repeats:2, papers:["1250"], years:["Feb2015","Feb2016"] },
+    { topic:"Pyrogenum – Drug Picture", repeats:2, papers:["1251"], years:["Feb2017","Feb2018"] },
+    { topic:"Platina – Drug Picture", repeats:2, papers:["1519","1250"], years:["Dec2022","Aug2015"] },
+    { topic:"Sepia – Drug Picture", repeats:2, papers:["1519","1251"], years:["Jul2025","Aug2009"] },
+    { topic:"Graphites – Drug Picture", repeats:2, papers:["1250","1251"], years:["Feb2014","Aug2017"] },
+    { topic:"Nitric Acid – Drug Picture", repeats:2, papers:["1519"], years:["Jan2024","Feb2020"] },
+    { topic:"Acid Group + Muriatic Acid", repeats:2, papers:["1519","1251"], years:["Oct2025","Dec2020"] },
+    { topic:"Lycopodium – Drug Picture", repeats:2, papers:["1519"], years:["Sep2021","Feb2015"] },
+    { topic:"Belladonna / Solanaceae Family", repeats:2, papers:["1250"], years:["Aug2019","Aug2009"] },
+    { topic:"Glonoine – Drug Picture", repeats:2, papers:["1251"], years:["Aug2011","Aug2013"] },
+    { topic:"Scope & Limitations of Homoeopathic MM", repeats:2, papers:["1519"], years:["Dec2022","Jun2023"] },
+    { topic:"Argentum Nitricum – Drug Picture", repeats:2, papers:["1519"], years:["Jul2025","Sep2021"] },
+    { topic:"Kali Carb – Drug Picture", repeats:1, papers:["1519"], years:["Jun2024"] },
+    { topic:"Merc Sol – Drug Picture", repeats:1, papers:["1520"], years:["Jul2025"] },
+    { topic:"Baryta Carb / Baryta Group", repeats:1, papers:["1520"], years:["Jul2025"] },
+    { topic:"Bowel Nosodes – Description", repeats:1, papers:["1520"], years:["Oct2025"] },
+    { topic:"Trio of Restlessness", repeats:1, papers:["1519"], years:["Oct2025"] },
+    { topic:"Vipera – Drug Picture", repeats:1, papers:["1251"], years:["Aug2016"] },
+    { topic:"Sabina / Coniferae Group", repeats:1, papers:["1251"], years:["Feb2020"] },
+    { topic:"Capsicum / Solanaceae Family", repeats:1, papers:["1251"], years:["Aug2019"] },
+    { topic:"Helonias + Caulophyllum", repeats:1, papers:["1251"], years:["Aug2018"] },
+    { topic:"Iodum vs Thyroidinum – Compare", repeats:1, papers:["1520"], years:["Jan2024"] },
+    { topic:"Phosphorus – Drug Picture", repeats:1, papers:["1519"], years:["Oct2025"] },
+    { topic:"Conium Maculatum – Drug Picture", repeats:1, papers:["1250"], years:["Feb2014"] },
+    { topic:"Thuja Occidentalis – Drug Picture", repeats:1, papers:["1250"], years:["Feb2017"] },
+  ],
+
+  5: [
+    { topic:"Hahnemann's Miasmatic Theory – Psora", repeats:9, papers:["1519","1520","1250","1251"], years:["Dec2020","Feb2022","May2022","Aug2010","Aug2011","Feb2013","Aug2014","Aug2018","Sep2021"] },
+    { topic:"Constitution / Temperament in MM", repeats:7, papers:["1519","1250","1251"], years:["Dec2020","Feb2022","May2022","Jun2024","Aug2010","Aug2013","Feb2019"] },
+    { topic:"Sycotic Miasm – Overview", repeats:6, papers:["1519","1520","1251"], years:["Feb2022","May2022","Aug2013","Feb2016","Aug2017","Feb2020"] },
+    { topic:"Chronic Miasms – Syphilis", repeats:5, papers:["1520","1250"], years:["Dec2022","Jan2024","Aug2015","Aug2016","Aug2019"] },
+    { topic:"Modalities – Definition & Examples", repeats:5, papers:["1519","1520","1251"], years:["Feb2022","Sep2021","Aug2011","Feb2015","Aug2017"] },
+    { topic:"Drug Relationship – Antidote / Complementary", repeats:5, papers:["1519","1250"], years:["Feb2022","Jun2023","Aug2012","Feb2019","Dec2020"] },
+    { topic:"Periodicity as a Symptom", repeats:4, papers:["1519","1251"], years:["Dec2022","Jun2024","Feb2013","Aug2017"] },
+    { topic:"Mentals / Mind Symptoms in MM", repeats:4, papers:["1520","1250"], years:["Sep2021","Jan2024","Feb2018","Aug2016"] },
+    { topic:"Causation / Exciting Cause", repeats:4, papers:["1519","1250","1251"], years:["Feb2022","Aug2013","Feb2015","Aug2019"] },
+    { topic:"Alternating States", repeats:3, papers:["1251","1250"], years:["Feb2014","Aug2015","Feb2018"] },
+    { topic:"Thermal Relationship (Chilly vs Hot)", repeats:3, papers:["1519","1520"], years:["Dec2022","Sep2021","Jun2023"] },
+    { topic:"Latent Psora – Manifestation", repeats:3, papers:["1520","1251"], years:["May2022","Feb2017","Aug2017"] },
+    { topic:"Sex Symptoms in Materia Medica", repeats:2, papers:["1251"], years:["Feb2009","Aug2011"] },
+    { topic:"Keynotes of Rhus Tox", repeats:2, papers:["1250"], years:["Aug2012","Feb2015"] },
+    { topic:"Arnica Montana – Drug Picture", repeats:2, papers:["1519","1250"], years:["Jul2025","Aug2016"] },
+    { topic:"Staphysagria – Drug Picture", repeats:2, papers:["1519"], years:["Sep2021","Jan2024"] },
+    { topic:"Ignatia – Drug Picture", repeats:2, papers:["1250","1251"], years:["Aug2013","Feb2018"] },
+    { topic:"Kent's Twelve Observations", repeats:2, papers:["1519"], years:["Dec2022","Jun2024"] },
+    { topic:"Sensorium Symptoms", repeats:1, papers:["1251"], years:["Aug2013"] },
+    { topic:"Gelsemium – Short Drug Picture", repeats:1, papers:["1519"], years:["Jun2024"] },
+    { topic:"Apis Mellifica – Drug Picture", repeats:1, papers:["1520"], years:["Oct2025"] },
+    { topic:"Drosera Rotundifolia", repeats:1, papers:["1520"], years:["Jul2025"] },
+    { topic:"Anacardium Orientale", repeats:1, papers:["1519"], years:["Oct2025"] },
+    { topic:"Rumex Crispus vs Drosera – Diff.", repeats:1, papers:["1520"], years:["Jan2024"] },
+    { topic:"Worm Remedies in MM", repeats:1, papers:["1251"], years:["Feb2017"] },
+  ],
+
+  2: [
+    { topic:"Drug Relationship terms – Definitions", repeats:10, papers:["1519","1520","1250","1251"], years:["Dec2020","Feb2022","May2022","Jun2024","Aug2010","Aug2011","Feb2013","Aug2014","Aug2016","Sep2021"] },
+    { topic:"Psora – One-word / Short note", repeats:8, papers:["1519","1520","1250","1251"], years:["Dec2020","Feb2022","Aug2011","Feb2013","Aug2014","Aug2017","Feb2019","Sep2021"] },
+    { topic:"Nosodes – Definition", repeats:7, papers:["1520","1251","1250"], years:["Feb2022","May2022","Feb2009","Aug2015","Sep2021","Dec2022","Feb2019"] },
+    { topic:"Sarcodes – Definition", repeats:6, papers:["1519","1520","1251"], years:["Dec2020","Feb2022","May2022","Feb2014","Aug2017","Sep2021"] },
+    { topic:"Miasm – Definition", repeats:5, papers:["1519","1250","1251"], years:["Feb2022","Aug2010","Feb2013","Aug2017","Feb2019"] },
+    { topic:"Temperament – Definition + Types", repeats:5, papers:["1519","1250"], years:["Dec2020","Feb2022","Aug2013","Feb2018","Jun2023"] },
+    { topic:"Alternating Remedy – Define", repeats:4, papers:["1251","1250"], years:["Feb2014","Aug2015","Feb2018","Aug2019"] },
+    { topic:"Complementary Remedy – Define", repeats:4, papers:["1519","1250"], years:["Feb2022","Jun2023","Aug2012","Feb2019"] },
+    { topic:"Concomitant Symptoms", repeats:3, papers:["1519","1251"], years:["Jun2023","Feb2009","Aug2017"] },
+    { topic:"Periodicity – Definition", repeats:3, papers:["1519","1251"], years:["Dec2022","Jun2024","Aug2017"] },
+    { topic:"Causation – Define", repeats:3, papers:["1519","1250","1251"], years:["Feb2022","Aug2013","Aug2019"] },
+    { topic:"Latent Psora – Definition", repeats:2, papers:["1520","1251"], years:["May2022","Feb2017"] },
+    { topic:"Constitution – Define", repeats:2, papers:["1519","1251"], years:["Jun2024","Aug2010"] },
+    { topic:"Isopathy vs Homoeopathy", repeats:2, papers:["1520"], years:["Jan2024","Jul2025"] },
+    { topic:"Thermal Relationship – Define", repeats:2, papers:["1519","1520"], years:["Sep2021","Jun2023"] },
+    { topic:"Diathesis – Definition", repeats:2, papers:["1251","1250"], years:["Aug2013","Feb2016"] },
+    { topic:"Kent's Observation No.1 – Short", repeats:2, papers:["1519"], years:["Dec2022","Jun2024"] },
+    { topic:"Bowel Nosode – Define", repeats:1, papers:["1520"], years:["Oct2025"] },
+    { topic:"Acute Miasm – Short note", repeats:1, papers:["1519"], years:["Oct2025"] },
+    { topic:"Intercurrent Remedy", repeats:1, papers:["1519"], years:["Jun2024"] },
+    { topic:"Simillimum vs Similimum", repeats:1, papers:["1250"], years:["Feb2019"] },
+    { topic:"Pothos Foetidus – Keynotes", repeats:1, papers:["1251"], years:["Feb2009"] },
+    { topic:"Tautopathy – Define", repeats:1, papers:["1520"], years:["Jan2024"] },
+  ]
+};
+
+// ═══════════════════════════════════
+//  STATE
+// ═══════════════════════════════════
+let currentMark = 15;
+let currentFreq = 'all';
+
+// ═══════════════════════════════════
+//  INIT
+// ═══════════════════════════════════
+function init() {
+  // Counts
+  [15,5,2].forEach(m => {
+    document.getElementById(`count-${m}`).textContent = DATA[m].length + ' topics';
+  });
+
+  // Global stats
+  const all = [...DATA[15], ...DATA[5], ...DATA[2]];
+  document.getElementById('total-topics').textContent = all.length;
+  document.getElementById('total-appearances').textContent = all.reduce((a,b)=>a+b.repeats,0);
+  document.getElementById('highest-repeat').textContent = Math.max(...all.map(x=>x.repeats));
+
+  switchTab(15);
+}
+
+function switchTab(mark) {
+  currentMark = mark;
+  [15,5,2].forEach(m => {
+    const el = document.getElementById(`tab-${m}`);
+    el.classList.toggle('active', m === mark);
+  });
+  currentFreq = 'all';
+  document.querySelectorAll('.freq-btn').forEach(b => b.classList.toggle('active', b.dataset.freq==='all'));
+  document.getElementById('search-input').value = '';
+  applyFilters();
+}
+
+function setFreq(f) {
+  currentFreq = f;
+  document.querySelectorAll('.freq-btn').forEach(b => b.classList.toggle('active', b.dataset.freq===f));
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  let items = DATA[currentMark].filter(item => {
+    const matchSearch = !q || item.topic.toLowerCase().includes(q);
+    const r = item.repeats;
+    const matchFreq =
+      currentFreq === 'all'  ? true :
+      currentFreq === '6+'   ? r >= 6 :
+      currentFreq === '4-5'  ? r >= 4 && r <= 5 :
+      currentFreq === '3'    ? r === 3 :
+      currentFreq === '1-2'  ? r <= 2 : true;
+    return matchSearch && matchFreq;
+  });
+
+  document.getElementById('sb-count').textContent = items.length;
+  document.getElementById('sb-apps').textContent = items.reduce((a,b)=>a+b.repeats,0);
+  renderList(items);
+}
+
+// ═══════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════
+function priority(r) {
+  if (r >= 6) return 'high';
+  if (r >= 3) return 'medium';
+  return 'low';
+}
+
+function priorityLabel(r) {
+  if (r >= 6) return 'High Priority';
+  if (r >= 3) return 'Must Know';
+  return 'Occasional';
+}
+
+function renderList(items) {
+  const list = document.getElementById('q-list');
+
+  if (!items.length) {
+    list.innerHTML = `<div class="empty">
+      <span class="empty-icon">🔍</span>
+      <h3>No topics found</h3>
+      <p>Try adjusting your search or filters</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = items.map((item, i) => {
+    const prio = priority(item.repeats);
+    const papersStr = [...new Set(item.papers)].map(p => `<span class="pi-tag">Paper ${p}</span>`).join('');
+    const yearsHtml = item.years.map(y => `<span class="year-tag">${y}</span>`).join('');
+
+    return `
+    <div class="q-card ${prio}" onclick="toggleCard(this)">
+      <div class="q-header">
+        <div class="repeat-badge">
+          <span class="rnum">${item.repeats}</span>
+          <span class="rtxt">times</span>
+        </div>
+        <div class="q-meta">
+          <div class="q-topic">${item.topic}</div>
+          <div class="badge-row">
+            <span class="pri-pill">${priorityLabel(item.repeats)}</span>
+            ${[...new Set(item.papers)].map(p=>`<span class="paper-pill">Paper ${p}</span>`).join('')}
+          </div>
+        </div>
+        <div class="chevron">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="q-body-inner">
+          <div class="years-label">Appeared in exams</div>
+          <div class="years-grid">${yearsHtml}</div>
+          <div class="paper-info">
+            <strong>Papers:</strong> ${papersStr}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(card) {
+  const wasOpen = card.classList.contains('open');
+  // close all
+  document.querySelectorAll('.q-card.open').forEach(c => c.classList.remove('open'));
+  if (!wasOpen) card.classList.add('open');
+}
+
+init();
+</script>
+</body>
+</html>
